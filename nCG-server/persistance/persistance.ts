@@ -1,10 +1,10 @@
 import type { Card, CardIdentityWithAmount } from "../types/card.ts";
 import type { Deck, DeckZone } from "../types/deck.ts";
 import { CustomSet, Set } from "../types/set.ts";
+import type User from "../types/user.ts";
 import FilePersistance from "./filePersistance.ts";
 
 type GameState = {}; // implement in types
-type User = {}; // implement in types
 
 export default interface Persistance {
     storeSet(code:string, set:Set):Set;

@@ -1,29 +1,56 @@
 //@address = http://2.31.152.184:3000
-@address = http://localhost:3000
+@address = http://localhost:3001
+
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NDY2NTkyMiwiZXhwIjoxNzk0NjY5NTIyfQ.2zpw6_mqQhRYuT3_Kd_ZCD0-67tQRNuMORKzlt5Bp-Y
 
 ### Get HelloWorld
 GET {{address}}
 
+### register
+POST {{address}}/register
+Accept: application/json;
+Content-Type: application/json;
+
+{
+    "username": "numberers",
+    "password": "xyzxyzxyz"
+}
+
+### login
+POST {{address}}/login
+Accept: application/json;
+Content-Type: application/json;
+
+{
+    "username": "numberers",
+    "password": "xyzxyzxyz"
+}
+
 ### Get set
 GET {{address}}/set/SOM
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get set
 GET {{address}}/set/RNA
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get set
 GET {{address}}/set/XXX
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get sets
 GET {{address}}/set
 Accept: application/json;
+Authorization: {{token}}
 
 ### Post custom set
 POST {{address}}/set/mse
 Accept: application/json;
 Content-Type: application/zip
+Authorization: {{token}}
 
 < ./MSPaint Adventures.mse-set
 
@@ -31,52 +58,68 @@ Content-Type: application/zip
 POST {{address}}/set/mse/cards/msp
 Accept: application/json;
 Content-Type: text/xml
+Authorization: {{token}}
 
 < ./mspa.xml
 
 ### Import cards from official set
 POST {{address}}/set/to/RNA/cards
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get card
 GET {{address}}/card/set/SOM/102
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get card
 GET {{address}}/card/set/RNA/3
 Accept: application/json;
+Authorization: {{token}}
+
+### Get card
+GET {{address}}/card/set/MSP/7
+Accept: application/json;
+Authorization: {{token}}
 
 ### Get card
 GET {{address}}/card/to/1x Woodland Mystic
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get card
 GET {{address}}/card/csv/main,1,"Maralen, Fae Ascendant",ECL,,,,,,True
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get card
 GET {{address}}/card/csv/main,1,Leaf-Crowned Visionary,DMU,,,,,,
 Accept: application/json;
+Authorization: {{token}}
 
 ### Get cards in storage
 GET {{address}}/card/set/one
 Accept: application/json;
+Authorization: {{token}}
 
 ### Update image of card
 POST {{address}}/card/set/SOM/102/image
 Accept: image/png;
 Content-Type: image/png
+Authorization: {{token}}
 
 < ./jerso.png
 
 ### Get image of card
 GET {{address}}/card/set/afr/46/image
 Accept: image/png;
+Authorization: {{token}}
 
 ### Import cards
 POST {{address}}/cards/import/csv
 Accept: application/json;
 Content-Type: text/csv;
+Authorization: {{token}}
 
 < ./elves.csv
 
@@ -84,6 +127,7 @@ Content-Type: text/csv;
 POST {{address}}/deck/import/csv/Elves In A Hot Tub
 Accept: application/json;
 Content-Type: text/csv;
+Authorization: {{token}}
 
 < ./elves.csv
 
@@ -91,6 +135,7 @@ Content-Type: text/csv;
 POST {{address}}/deck/import/csv/Prolif3rate
 Accept: application/json;
 Content-Type: text/csv;
+Authorization: {{token}}
 
 < ./prolif3rate.csv
 
@@ -98,13 +143,16 @@ Content-Type: text/csv;
 GET {{address}}/deck/id/Prolif3rate
 Accept: application/json;
 Content-Type: text/csv;
+Authorization: {{token}}
 
 ### Get nonexistant deck
 GET {{address}}/deck/id/splurge
 Accept: application/json;
 Content-Type: text/csv;
+Authorization: {{token}}
 
 ### List decks
 GET {{address}}/deck
 Accept: application/json;
 Content-Type: text/csv;
+Authorization: {{token}}

@@ -1,20 +1,13 @@
 import { Entity } from "./entity.ts";
 
-export type UserSettings = {
-    accentColor:string;
-}
-
-export const defaultSettings:UserSettings = {
-    accentColor: "#ff6699"
-}
-
 export default class User extends Entity {
-    username:string;
-    settings:UserSettings = defaultSettings;
-    friends:User[] = [];
+    username: string;
+    pass: string;
+    accentColor: string = "#ff6699";
 
-    constructor(username:string) {
+    constructor(username:string, pass:string) {
         super();
         this.username = username;
+        this.pass = pass;
     }
 }

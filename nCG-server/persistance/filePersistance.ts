@@ -6,9 +6,9 @@ import { Card, type CardIdentity, type CardIdentityWithAmount } from "../types/c
 import { Deck, type DeckZone } from "../types/deck.ts";
 import axios, { type AxiosResponse } from "axios";
 import { loadImage } from "../web/index.ts";
+import type User from "../types/user.ts";
 
 type GameState = {}; // implement in types
-type User = {}; // implement in types
 
 const path:string = "./content/";
 const setsPath:string = path + "sets/";
@@ -27,8 +27,8 @@ const setsFilePath = (set:string) => setsPath + set + setsSuffix;
 const cardsFilePath = (set:string, card:string) => cardsPath + set + ":" + card + cardsSuffix;
 const cardImagesFilePath = (set:string, card:string) => cardImagesPath + set + ":" + card + cardImagesSuffix;
 const decksFilePath = (deck:string) => decksPath + deck + decksSuffix;
-const gameStatesFilePath = (gs:string) => gameStatesPath + Date.now() + gameStatesSuffix;
-const usersFilePath = (user:string) => usersPath + Date.now() + usersSuffix;
+const gameStatesFilePath = (gs:string) => gameStatesPath + gs + gameStatesSuffix;
+const usersFilePath = (user:string) => usersPath + user + usersSuffix;
 
 var loadedDir:boolean = false;
 if (!fs.existsSync(path)) {
@@ -261,31 +261,40 @@ export default class FilePersistance implements Persistance {
     listRunningGameStatesPertainingToUser(user: string | {}): {}[] {
         throw new Error("Method not implemented.");
     }
-    storeUser(username: string, user: {}): {} {
+    storeUser(username: string, user: User): User {
+        user.id = username;
+        const content:string = JSON.stringify(user, null, 4);
+        if (!fs.existsSync(usersPath)) {
+            fs.mkdirSync(usersPath);
+        }
+        fs.writeFileSync(usersFilePath(username.toLowerCase()), content);
+        return user;
+    }
+    loadUser(username: string): User {
+        const userFilePath:string = usersFilePath(username.toLowerCase());
+        const content:string = fs.readFileSync(userFilePath).toString();
+        const userObject:User = JSON.parse(content);
+        return userObject;
+    }
+    storeUserSet(set: string | Set, user: string | User): { user: User; set: Set; } {
         throw new Error("Method not implemented.");
     }
-    loadUser(username: string): {} {
+    storeUserDeck(deck: string | Deck, user: string | User): { user: User; deck: Deck; } {
         throw new Error("Method not implemented.");
     }
-    storeUserSet(set: string | Set, user: string | {}): { user: {}; set: Set; } {
-        throw new Error("Method not implemented.");
-    }
-    storeUserDeck(deck: string | Deck, user: string | {}): { user: {}; deck: Deck; } {
-        throw new Error("Method not implemented.");
-    }
-    listUserSets(user: string | {}): Set[] {
+    listUserSets(user: string | User): Set[] {
         throw new Error("Method not implemented.");
     }
     listUserDecks(user: string | User): Deck[] {
         throw new Error("Method not implemented.");
     }
-    listCardsInUserSets(user: string | {}): Card[] {
+    listCardsInUserSets(user: string | User): Card[] {
         throw new Error("Method not implemented.");
     }
-    deleteUserSet(user: string | {}, set: string | Set): {} {
+    deleteUserSet(user: string | User, set: string | Set): User {
         throw new Error("Method not implemented.");
     }
-    deleteUserDeck(user: string | {}, deck: string | Deck): {} {
+    deleteUserDeck(user: string | User, deck: string | Deck): User {
         throw new Error("Method not implemented.");
     }
     

@@ -1,22 +1,20 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { importSetFromMSE, setFrom as setFrom } from "./importing/set.ts";
-import { Card, type CardIdentity } from './types/card.ts';
+import { type CardIdentity } from './types/card.ts';
 import { cardFrom, importCardsForCustomSet, importCardsForOfficialSet } from "./importing/card.ts";
 import { searchByCSVLine } from "./importing/tappedOut.ts";
 import { searchByTappedOutLine } from "./importing/tappedOut.ts";
-import type Persistance from './persistance/persistance.ts';
-import FilePersistance from './persistance/filePersistance.ts';
 import { instance } from './persistance/persistance.ts';
 import { importDeckFromCSV } from "./importing/deck.ts";
-import { loadImage } from './web/index.ts';
-import { MIMEType } from 'node:util';
-import { Gzip } from 'node:zlib';
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
+import { authMiddleware, registerLogIn, registerRegisterUser } from './auth.ts';
 
 const app: Express = express();
 
-const persistance:Persistance = new FilePersistance();
+app.use(express.json());
+registerRegisterUser(app);
+registerLogIn(app);
 
 app.use(express.text({type: "text/csv"}));
 app.use(express.raw({type: "image/png", limit: "400kb"}));
@@ -26,11 +24,23 @@ app.use(express.text({type: "text/xml", limit: "100mb"}));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerJsdoc({
   failOnErrors: true, // Whether or not to throw when parsing errors. Defaults to false.
   definition: {
-    openapi: '3.0.0',
+    openapi: '3.0.1',
     info: {
       title: 'nCGServer Swagger UI',
       version: '1.0.0',
     },
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT"
+        }
+      }
+    },
+    security: [{
+      bearerAuth: []
+    }]
   },
   apis: ['./index.ts', './nCG-server/index.ts']
 })));
@@ -66,7 +76,7 @@ app.get('/', (req: Request, res: Response) => {
  *       200:
  *         description: Returns set metadata
  */
-app.get('/set/:code', async (req: Request<{code:string}>, res: Response) => {
+app.get('/set/:code', authMiddleware, async (req: Request<{code:string}>, res: Response) => {
     const code:string = req.params.code;
   res.json(await setFrom(code));
 });
@@ -80,7 +90,7 @@ app.get('/set/:code', async (req: Request<{code:string}>, res: Response) => {
  *       200:
  *         description: Returns set metadata
  */
-app.get('/set', async (req: Request, res: Response) => {
+app.get('/set', authMiddleware, async (req: Request, res: Response) => {
   res.json(instance.listSets());
 });
 
@@ -107,7 +117,7 @@ app.get('/set', async (req: Request, res: Response) => {
  *       200:
  *         description: Returns card metadata
  */
-app.get('/card/set/:set/:cardNumber', async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
+app.get('/card/set/:set/:cardNumber', authMiddleware, async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
     const set:string = req.params.set;
     const cardNumber:string = req.params.cardNumber;
   res.json(await cardFrom(set, cardNumber));
@@ -130,7 +140,7 @@ app.get('/card/set/:set/:cardNumber', async (req: Request<{set:string, cardNumbe
  *       200:
  *         description: Returns card metadata
  */
-app.get('/card/to/:tol', async (req: Request<{tol:string}>, res: Response) => {
+app.get('/card/to/:tol', authMiddleware, async (req: Request<{tol:string}>, res: Response) => {
     const tol:string = req.params.tol;
   res.json(await searchByTappedOutLine(tol));
 });
@@ -151,7 +161,7 @@ app.get('/card/to/:tol', async (req: Request<{tol:string}>, res: Response) => {
  *       200:
  *         description: Returns card metadata
  */
-app.get('/card/csv/:csv', async (req: Request<{csv:string}>, res: Response) => {
+app.get('/card/csv/:csv', authMiddleware, async (req: Request<{csv:string}>, res: Response) => {
     const csv:string = req.params.csv;
   res.json(await searchByCSVLine(csv));
 });
@@ -172,7 +182,7 @@ app.get('/card/csv/:csv', async (req: Request<{csv:string}>, res: Response) => {
  *       200:
  *         description: Returns set metadata
  */
-app.get('/card/set/:set', async (req: Request<{set:string}>, res: Response) => {
+app.get('/card/set/:set', authMiddleware, async (req: Request<{set:string}>, res: Response) => {
   res.json(instance.listCardsInSet(req.params.set));
 });
 
@@ -192,7 +202,7 @@ app.get('/card/set/:set', async (req: Request<{set:string}>, res: Response) => {
  *       200:
  *         description: Returns loaded cards
  */
-app.post('/cards/import/csv', async (req: Request, res: Response) => {
+app.post('/cards/import/csv', authMiddleware, async (req: Request, res: Response) => {
   const csv:string = req.body;
     const cards:CardIdentity[] = [];
     const csvLines:string[] = csv.split("\n");
@@ -228,7 +238,7 @@ app.post('/cards/import/csv', async (req: Request, res: Response) => {
  *       200:
  *         description: Returns deck metadata
  */
-app.post('/deck/import/csv/:name', async (req: Request<{name:string}>, res: Response) => {
+app.post('/deck/import/csv/:name', authMiddleware, async (req: Request<{name:string}>, res: Response) => {
   const csv:string = req.body;
     const deck = await importDeckFromCSV(csv, req.params.name);
   res.json(deck);
@@ -250,7 +260,7 @@ app.post('/deck/import/csv/:name', async (req: Request<{name:string}>, res: Resp
  *       200:
  *         description: Returns set metadata
  */
-app.post('/set/mse', async (req: Request, res: Response) => {
+app.post('/set/mse', authMiddleware, async (req: Request, res: Response) => {
   const set = await importSetFromMSE(req.body);
   res.json(set);
 });
@@ -277,7 +287,7 @@ app.post('/set/mse', async (req: Request, res: Response) => {
  *       200:
  *         description: Returns cards metadata
  */
-app.post('/set/mse/cards/:code', async (req: Request<{code:string}>, res: Response) => {
+app.post('/set/mse/cards/:code', authMiddleware, async (req: Request<{code:string}>, res: Response) => {
   const cards = await importCardsForCustomSet(req.params.code, req.body);
   res.json(cards);
 });
@@ -298,7 +308,7 @@ app.post('/set/mse/cards/:code', async (req: Request<{code:string}>, res: Respon
  *       200:
  *         description: Returns cards metadata
  */
-app.post('/set/to/:code/cards', async (req: Request<{code:string}>, res: Response) => {
+app.post('/set/to/:code/cards', authMiddleware, async (req: Request<{code:string}>, res: Response) => {
   const cards = await importCardsForOfficialSet(req.params.code);
   res.json(cards);
 });
@@ -320,7 +330,7 @@ app.post('/set/to/:code/cards', async (req: Request<{code:string}>, res: Respons
  *       200:
  *         description: Returns deck metadata
  */
-app.get('/deck/id/:id', async (req: Request<{id:string}>, res: Response) => {
+app.get('/deck/id/:id', authMiddleware, async (req: Request<{id:string}>, res: Response) => {
     const id:string = req.params.id;
     if (instance.existsDeck(id))
       res.json(instance.loadDeck(id));
@@ -339,7 +349,7 @@ app.get('/deck/id/:id', async (req: Request<{id:string}>, res: Response) => {
  *       200:
  *         description: Returns deck metadata
  */
-app.get('/deck', async (req: Request, res: Response) => {
+app.get('/deck', authMiddleware, async (req: Request, res: Response) => {
   res.json(instance.listDecks());
 });
 
@@ -366,7 +376,7 @@ app.get('/deck', async (req: Request, res: Response) => {
  *       200:
  *         description: Returns card image
  */
-app.get('/card/set/:set/:cardNumber/image', async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
+app.get('/card/set/:set/:cardNumber/image', authMiddleware, async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
   res.type("image/png");
   res.send((await instance.loadImage(req.params.set, req.params.cardNumber)));
 });
@@ -399,13 +409,11 @@ app.get('/card/set/:set/:cardNumber/image', async (req: Request<{set:string, car
  *       200:
  *         description: Returns card image
  */
-app.post('/card/set/:set/:cardNumber/image', async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
+app.post('/card/set/:set/:cardNumber/image', authMiddleware, async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
   res.type("image/png");
   res.send(instance.storeImage(req.params.set, req.params.cardNumber, req.body));
 });
 
 
 
-app.listen(3000);
-
-
+app.listen(3001);
