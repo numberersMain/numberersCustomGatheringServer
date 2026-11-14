@@ -47,7 +47,7 @@ export function registerLogIn(app: Express) {
             if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
 
             const token = jwt.sign({ id: userObj.username }, privateKey, { expiresIn: '1h' });
-            res.status(200).json({ token, message: 'Logged in successfully' });
+            res.status(200).json({ token, message: 'Logged in successfully', user: {...userObj, password: ""} });
         } catch (err:any) {
             res.status(500).json({ message: 'Error logging in', error: err.message });
         }

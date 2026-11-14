@@ -1,7 +1,7 @@
 //@address = http://2.31.152.184:3000
 @address = http://localhost:3001
 
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NDY2NTkyMiwiZXhwIjoxNzk0NjY5NTIyfQ.2zpw6_mqQhRYuT3_Kd_ZCD0-67tQRNuMORKzlt5Bp-Y
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NDY3MTc3MywiZXhwIjoxNzk0Njc1MzczfQ.hmVTxECSfs1jtkc2H1q7ykc9jghXMS41zWhk-whbM98
 
 ### Get HelloWorld
 GET {{address}}
