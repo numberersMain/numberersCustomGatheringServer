@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { importSetFromMSE, setFrom as setFrom } from "./importing/set.ts";
-import { type CardIdentity } from './types/card.ts';
+import { deepReducedCopyCard, type CardIdentity } from './types/card.ts';
 import { cardFrom, importCardsForCustomSet, importCardsForOfficialSet } from "./importing/card.ts";
 import { searchByCSVLine } from "./importing/tappedOut.ts";
 import { searchByTappedOutLine } from "./importing/tappedOut.ts";
@@ -9,6 +9,7 @@ import { importDeckFromCSV } from "./importing/deck.ts";
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import { authMiddleware, registerLogIn, registerRegisterUser } from './auth.ts';
+import type { DeckZone } from './types/deck.ts';
 
 const app: Express = express();
 
@@ -312,6 +313,51 @@ app.post('/set/to/:code/cards', authMiddleware, async (req: Request<{code:string
   const cards = await importCardsForOfficialSet(req.params.code);
   res.json(cards);
 });
+/**
+ * @openapi
+ * /deck/{id}/card/set/{set}/{card}/add/{amount}/{zone}:
+ *   post:
+ *     description: Adds card to deck
+ *     summary: Adds card to deck
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: deck id
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: set
+ *         required: true
+ *         description: Set code
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: card
+ *         required: true
+ *         description: Collectors number
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: amount
+ *         required: true
+ *         description: Amount of cards to add
+ *         schema:
+ *           type: number
+ *       - in: path
+ *         name: zone
+ *         required: true
+ *         description: Which zone to add cards to; must be one of "main", "side", "cmdr", "cmp"
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Returns deck metadata
+ */
+app.post('/deck/:id/card/set/:set/:card/add/:amount/:zone', authMiddleware, async (req: Request<{id:string, set:string, card:string, amount:number, zone:DeckZone}>, res: Response) => {
+  const deck = instance.addCardToDeck(req.params.id, {card: deepReducedCopyCard(instance.loadCard(req.params.set, req.params.card)), amount: Number(req.params.amount)}, req.params.zone);
+  res.json(deck);
+});
 
 /**
  * @openapi
@@ -376,10 +422,10 @@ app.get('/deck', authMiddleware, async (req: Request, res: Response) => {
  *       200:
  *         description: Returns card image
  */
-app.get('/card/set/:set/:cardNumber/image', authMiddleware, async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
+app.get('/card/set/:set/:cardNumber/image', async (req: Request<{set:string, cardNumber:string}>, res: Response) => {
   res.type("image/png");
   res.send((await instance.loadImage(req.params.set, req.params.cardNumber)));
-});
+}); // NO AUTH MIDDLEWARE FOR IMAGE GET
 /**
  * @openapi
  * /card/set/{set}/{cardNumber}/image:

@@ -2,7 +2,7 @@ import { Hash } from "crypto";
 import { CustomSet, Set } from "../types/set.ts";
 import type Persistance from "./persistance.ts";
 import * as fs from 'fs';
-import { Card, type CardIdentity, type CardIdentityWithAmount } from "../types/card.ts";
+import { Card, deepReducedCopyCard, type CardIdentity, type CardIdentityWithAmount } from "../types/card.ts";
 import { Deck, type DeckZone } from "../types/deck.ts";
 import axios, { type AxiosResponse } from "axios";
 import { loadImage } from "../web/index.ts";
@@ -225,24 +225,38 @@ export default class FilePersistance implements Persistance {
         if (!(deck instanceof Object))
             deck = this.loadDeck(deck);
         if (card.card instanceof Card) {
-            card.card = card.card.deepReducedCopyCard();
+            card.card = deepReducedCopyCard(card.card);
         }
+        var list:CardIdentityWithAmount[] | null | undefined;
         switch (zone) {
             case "cmdr": {
-                deck.commanders.push(card);
+                list = deck.commanders;
                 break;
             }
             case "cmp": {
-                deck.companions.push(card);
+                list = deck.companions;
                 break;
             }
             case "main": {
-                deck.mainboard.push(card);
+                list = deck.mainboard;
                 break;
             }
             case "side": {
-                deck.sideboard.push(card);
+                list = deck.sideboard;
+                break;
             }
+        }
+        if (list) {
+            var wasAdded = false;
+            for (const item of list) {
+                if (item.card.cardNumber == card.card.cardNumber && item.card.set == card.card.set) {
+                    item.amount += card.amount;
+                    wasAdded = true;
+                } else {
+                }
+            }
+            if (!wasAdded)
+                list.push(card);
         }
         return this.storeDeck(deck);
     }

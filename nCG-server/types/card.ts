@@ -43,12 +43,12 @@ export class Card extends Entity implements CardIdentity {
   persist() {
     return instance.storeCard(this.set, this.cardNumber, this);
   }
+}
 
-  deepReducedCopyCard():CardIdentity {
-    return {
-        cardNumber: this.cardNumber,
-        set: this.set
-    }
+export function deepReducedCopyCard(card:CardIdentity):CardIdentity {
+  return {
+      cardNumber: card.cardNumber,
+      set: card.set
   }
 }
 
