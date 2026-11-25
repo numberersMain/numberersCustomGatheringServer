@@ -1,7 +1,7 @@
 //@address = http://2.31.152.184:3001
 @address = http://localhost:3001
 
-@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NTEwODU3MywiZXhwIjoxNzk1MTEyMTczfQ.2W4jcXFR_1baDeoebqIIRGom5f8az9mg9LKS60S_d88
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NTYyNTc2MCwiZXhwIjoxNzk1NjI5MzYwfQ.Qw9vTVW4TzzCx5eo8LnsXy3EJwKE65aSTnKjz0UNd1A
 
 ### Get HelloWorld
 GET {{address}}
@@ -157,8 +157,14 @@ Accept: application/json;
 Content-Type: text/csv;
 Authorization: {{token}}
 
-###
+### Add cards to deck
 POST {{address}}/deck/Prolif3rate/card/set/rna/249/add/4/main
+Accept: application/json;
+Content-Type: text/csv;
+Authorization: {{token}}
+
+### Delete cards from deck
+DELETE {{address}}/deck/Prolif3rate/card/set/rna/249/delete/2/main
 Accept: application/json;
 Content-Type: text/csv;
 Authorization: {{token}}

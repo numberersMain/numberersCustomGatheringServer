@@ -261,7 +261,43 @@ export default class FilePersistance implements Persistance {
         return this.storeDeck(deck);
     }
     deleteDeckCard(deck: string | Deck, card: CardIdentityWithAmount, zone:DeckZone): Deck {
-        throw new Error("Method not implemented.");
+        if (!(deck instanceof Object))
+            deck = this.loadDeck(deck);
+        if (card.card instanceof Card) {
+            card.card = deepReducedCopyCard(card.card);
+        }
+        var list:CardIdentityWithAmount[] | null | undefined;
+        switch (zone) {
+            case "cmdr": {
+                list = deck.commanders;
+                break;
+            }
+            case "cmp": {
+                list = deck.companions;
+                break;
+            }
+            case "main": {
+                list = deck.mainboard;
+                break;
+            }
+            case "side": {
+                list = deck.sideboard;
+                break;
+            }
+        }
+        if (list) {
+            for (var i = 0; i < list.length; i++) {
+                const item = list[i];
+                if (item?.card.cardNumber == card.card.cardNumber && item.card.set == card.card.set) {
+                    item.amount -= card.amount;
+                    if (item.amount <= 0) {
+                        list.splice(i, 1);
+                    }
+                } else {
+                }
+            }
+        }
+        return this.storeDeck(deck);
     }
     storeGameState(gameState: {}): {} {
         throw new Error("Method not implemented.");

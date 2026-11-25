@@ -313,6 +313,7 @@ app.post('/set/to/:code/cards', authMiddleware, async (req: Request<{code:string
   const cards = await importCardsForOfficialSet(req.params.code);
   res.json(cards);
 });
+
 /**
  * @openapi
  * /deck/{id}/card/set/{set}/{card}/add/{amount}/{zone}:
@@ -356,6 +357,53 @@ app.post('/set/to/:code/cards', authMiddleware, async (req: Request<{code:string
  */
 app.post('/deck/:id/card/set/:set/:card/add/:amount/:zone', authMiddleware, async (req: Request<{id:string, set:string, card:string, amount:number, zone:DeckZone}>, res: Response) => {
   const deck = instance.addCardToDeck(req.params.id, {card: deepReducedCopyCard(instance.loadCard(req.params.set, req.params.card)), amount: Number(req.params.amount)}, req.params.zone);
+  res.json(deck);
+});
+
+
+/**
+ * @openapi
+ * /deck/{id}/card/set/{set}/{card}/delete/{amount}/{zone}:
+ *   delete:
+ *     description: Adds card to deck
+ *     summary: Adds card to deck
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: deck id
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: set
+ *         required: true
+ *         description: Set code
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: card
+ *         required: true
+ *         description: Collectors number
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: amount
+ *         required: true
+ *         description: Amount of cards to add
+ *         schema:
+ *           type: number
+ *       - in: path
+ *         name: zone
+ *         required: true
+ *         description: Which zone to add cards to; must be one of "main", "side", "cmdr", "cmp"
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Returns deck metadata
+ */
+app.delete('/deck/:id/card/set/:set/:card/delete/:amount/:zone', authMiddleware, async (req: Request<{id:string, set:string, card:string, amount:number, zone:DeckZone}>, res: Response) => {
+  const deck = instance.deleteDeckCard(req.params.id, {card: deepReducedCopyCard(instance.loadCard(req.params.set, req.params.card)), amount: Number(req.params.amount)}, req.params.zone);
   res.json(deck);
 });
 
