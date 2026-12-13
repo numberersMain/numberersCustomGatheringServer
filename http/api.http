@@ -1,7 +1,7 @@
 @address = http://2.31.152.184:3001
 //@address = http://localhost:3001
 
-@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NTYyOTUxNywiZXhwIjoxNzk1NjMzMTE3fQ.xTElT1b2zJIVZDH29Uqj2RwNMV0Z3Ah4Miqkh4GAblg
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NzE4MTk3NiwiZXhwIjoxNzk3MTg1NTc2fQ.Gfhk02-R12FOHeTZ17ynhxxjJrYJ-qsqMCiV4YcEpKo
 
 ### Get HelloWorld
 GET {{address}}
@@ -32,7 +32,7 @@ Accept: application/json;
 Authorization: {{token}}
 
 ### Get set
-GET {{address}}/set/RNA
+GET {{address}}/set/EVG
 Accept: application/json;
 Authorization: {{token}}
 
