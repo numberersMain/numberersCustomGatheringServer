@@ -1,4 +1,4 @@
-import type { Card, CardIdentityWithAmount } from "../types/card.ts";
+import type { Card, CardIdentity, CardIdentityWithAmount } from "../types/card.ts";
 import type { Deck, DeckZone } from "../types/deck.ts";
 import { CustomSet, Set } from "../types/set.ts";
 import type User from "../types/user.ts";
@@ -20,6 +20,7 @@ export default interface Persistance {
     addCardToSet(set:string|CustomSet, cardNumber:string, card:Card):Set;
     deleteSetCard(set:string|Set, card:Card):Set;
     existsCard(set:string|Set, cardNumber:string):boolean;
+    searchCard(n:string, o:string, t:string, c:string):CardIdentity[];
 
     storeDeck(deck:Deck):Deck;
     loadDeck(id:string):Deck;

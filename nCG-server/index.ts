@@ -9,7 +9,7 @@ import { importDeckFromCSV } from "./importing/deck.ts";
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import { authMiddleware, registerLogIn, registerRegisterUser } from './auth.ts';
-import type { DeckZone } from './types/deck.ts';
+import { Deck, type DeckZone } from './types/deck.ts';
 
 const app: Express = express();
 
@@ -218,6 +218,46 @@ app.post('/cards/import/csv', authMiddleware, async (req: Request, res: Response
 
 /**
  * @openapi
+ * /cards/search/{n}/{o}/{t}/{c}:
+ *   get:
+ *     description: Search cards within the system
+ *     summary: Cards
+ *     parameters:
+ *       - in: path
+ *         name: n
+ *         required: true
+ *         description: text to find in name line
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: o
+ *         required: true
+ *         description: text to find in oracle text
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: t
+ *         required: true
+ *         description: text to find in type line
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: c
+ *         required: true
+ *         description: colors to limit the search to. "WUBRG" for empty filter, "RG" if no blue black or green cards, and so on.
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Returns loaded cards
+ */
+app.get('/cards/search/:n/:o/:t/:c', authMiddleware, async (req: Request<{n:string, o:string, t:string, c:string}>, res: Response) => {
+  const cards:CardIdentity[] = instance.searchCard(req.params.n, req.params.o, req.params.t, req.params.c);
+  res.json(cards);
+});
+
+/**
+ * @openapi
  * /deck/import/csv/{name}:
  *   post:
  *     description: Import Deck via CSV
@@ -242,6 +282,29 @@ app.post('/cards/import/csv', authMiddleware, async (req: Request, res: Response
 app.post('/deck/import/csv/:name', authMiddleware, async (req: Request<{name:string}>, res: Response) => {
   const csv:string = req.body;
     const deck = await importDeckFromCSV(csv, req.params.name);
+  res.json(deck);
+});
+
+/**
+ * @openapi
+ * /deck/create/{name}:
+ *   post:
+ *     description: Create empty deck with name
+ *     summary: Deck
+ *     parameters:
+ *       - in: path
+ *         name: name
+ *         required: true
+ *         description: Deck name
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Returns deck metadata
+ */
+app.post('/deck/create/:name', authMiddleware, async (req: Request<{name:string}>, res: Response) => {
+  const csv:string = req.body;
+    const deck = instance.storeDeck(new Deck(encodeURI(req.params.name)));
   res.json(deck);
 });
 

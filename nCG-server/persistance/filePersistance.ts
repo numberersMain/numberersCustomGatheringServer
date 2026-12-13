@@ -35,6 +35,68 @@ if (!fs.existsSync(path)) {
     fs.mkdirSync(path);
 }
 export default class FilePersistance implements Persistance {
+    searchCard(n: string, o: string, t: string, c: string): CardIdentity[] {
+        var cardsFound:Card[] = [];
+
+        if (n && n.trim().length > 0) {
+            // name provided
+            if (cardsFound.length == 0) {
+                // must start a fresh search
+                const files:string[] = fs.readdirSync(cardsPath);
+                for (const cardFileName of files) {
+                    const cardFilePath:string = cardsPath + cardFileName;
+                    const content:string = fs.readFileSync(cardFilePath).toString();
+                    const cardObject:Card = JSON.parse(content);
+                    if (cardObject.name.toLowerCase().includes(n.toLowerCase()))
+                        cardsFound.push(cardObject);
+                }
+            } else {
+                // reduce cards from search
+                cardsFound = cardsFound.filter((value) => value.name.toLowerCase().includes(n.toLowerCase()));
+            }
+        }
+
+        if (o && o.trim().length > 0) {
+            // oracle text provided
+            if (cardsFound.length == 0) {
+                // must start a fresh search
+                const files:string[] = fs.readdirSync(cardsPath);
+                for (const cardFileName of files) {
+                    const cardFilePath:string = cardsPath + cardFileName;
+                    const content:string = fs.readFileSync(cardFilePath).toString();
+                    const cardObject:Card = JSON.parse(content);
+                    if (cardObject.oracleText && cardObject.oracleText.toLowerCase().includes(o.toLowerCase()))
+                        cardsFound.push(cardObject);
+                }
+            } else {
+                // reduce cards from search
+                cardsFound = cardsFound.filter((value) => value.oracleText && value.oracleText.toLowerCase().includes(o.toLowerCase()));
+            }
+        }
+
+        if (t && t.trim().length > 0) {
+            // type text provided
+            if (cardsFound.length == 0) {
+                // must start a fresh search
+                const files:string[] = fs.readdirSync(cardsPath);
+                for (const cardFileName of files) {
+                    const cardFilePath:string = cardsPath + cardFileName;
+                    const content:string = fs.readFileSync(cardFilePath).toString();
+                    const cardObject:Card = JSON.parse(content);
+                    if (cardObject.oracleText && cardObject.typeLine.toLowerCase().includes(t.toLowerCase()))
+                        cardsFound.push(cardObject);
+                }
+            } else {
+                // reduce cards from search
+                cardsFound = cardsFound.filter((value) => value.typeLine && value.typeLine.toLowerCase().includes(t.toLowerCase()));
+            }
+        }
+
+        // TODO: ALSO FILTER TO COLORS
+
+        return cardsFound.map((value) => deepReducedCopyCard(value));
+
+    }
     storeImage(set: string, cardNumber: string, image: Buffer): Buffer {
         if (!fs.existsSync(cardImagesPath)) {
             fs.mkdirSync(cardImagesPath, {recursive: true});

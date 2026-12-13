@@ -1,7 +1,7 @@
-//@address = http://2.31.152.184:3001
-@address = http://localhost:3001
+@address = http://2.31.152.184:3001
+//@address = http://localhost:3001
 
-@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NTYyNTc2MCwiZXhwIjoxNzk1NjI5MzYwfQ.Qw9vTVW4TzzCx5eo8LnsXy3EJwKE65aSTnKjz0UNd1A
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NTYyOTUxNywiZXhwIjoxNzk1NjMzMTE3fQ.xTElT1b2zJIVZDH29Uqj2RwNMV0Z3Ah4Miqkh4GAblg
 
 ### Get HelloWorld
 GET {{address}}
@@ -69,6 +69,11 @@ Authorization: {{token}}
 
 ### Get card
 GET {{address}}/card/set/SOM/102
+Accept: application/json;
+Authorization: {{token}}
+
+### Search card
+GET {{address}}/cards/search/elvish/ /elf/ #
 Accept: application/json;
 Authorization: {{token}}
 
