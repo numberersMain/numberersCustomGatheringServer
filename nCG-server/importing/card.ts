@@ -45,6 +45,10 @@ export async function importCardsForCustomSet(set: string, cardsXml:string): Pro
         card.name = cardJson.name;
         card.oracleText = cardJson.rules;
         card.typeLine = calculateTypeLine(cardJson.type);
+        if (card.typeLine.includes("Token")) {
+            // card is token so add T to card number
+            card.cardNumber += "T";
+        }
         instance.storeCard(set, cardJson.number, card);
         cards.push(card);
     }

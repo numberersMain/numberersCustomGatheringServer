@@ -1,4 +1,4 @@
-import axios, { AxiosQueueManager } from "axios-queue-js"
+import { AxiosQueueManager } from "axios-queue-js"
 import { OfficialSet } from "../types/set.ts";
 import { Card, OfficialCard } from "../types/card.ts";
 
