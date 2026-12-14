@@ -1,4 +1,4 @@
-import { AxiosQueueManager } from "axios-queue-js"
+import axios from "axios"
 import { OfficialSet } from "../types/set.ts";
 import { Card, OfficialCard } from "../types/card.ts";
 
@@ -7,12 +7,11 @@ const setsSFPath:string = scryfallPath + "sets/";
 const cardsSFPath:string = scryfallPath + "cards/";
 const searchCardByNameAndSetSFPath:string = cardsSFPath + "named?exact=";
 const searchSetSuffix:string = "&set=";
-const axiosQC = new AxiosQueueManager({ queueSize: 1 })
 
 export async function setExistsOfficially(code:string):Promise<boolean> {
     var existsOfficially:boolean = false;
     try {
-        const response = await axiosQC.get(setsSFPath + encodeURI(code));
+        const response = await axios.get(setsSFPath + encodeURI(code));
         existsOfficially = response.status == 200;
     } catch (error) {
         console.log('Unexpected error ', error); // even a 404 will land here
@@ -23,7 +22,7 @@ export async function setExistsOfficially(code:string):Promise<boolean> {
 export async function cardExistsOfficially(set:string, cardNumber:string):Promise<boolean> {
     var existsOfficially:boolean = false;
     try {
-        const response = await axiosQC.get(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
+        const response = await axios.get(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
         existsOfficially = response.status == 200;
     } catch (error) {
         console.log('Unexpected error ', error); // even a 404 will land here
@@ -32,8 +31,8 @@ export async function cardExistsOfficially(set:string, cardNumber:string):Promis
 }
 
 export async function loadImage(set:string, cardNumber:string):Promise<Buffer> {
-    const response = await axiosQC.get(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
-    const imageResponse = await axiosQC.get(
+    const response = await axios.get(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
+    const imageResponse = await axios.get(
         response.data.image_uris?.png
         ?? "https://media.wizards.com/2023/images/daily/sleeve_weathered_cardback.png",
         {
@@ -46,7 +45,7 @@ export async function loadImage(set:string, cardNumber:string):Promise<Buffer> {
 export async function loadSetFromScryfall(code:string):Promise<OfficialSet> {
     const set:OfficialSet = new OfficialSet(code);
     try {
-        const response = await axiosQC.get(setsSFPath + encodeURI(code));
+        const response = await axios.get(setsSFPath + encodeURI(code));
         set.code = response.data.code;
         set.cardCount = response.data.card_count;
         set.name = response.data.name;
@@ -55,7 +54,7 @@ export async function loadSetFromScryfall(code:string):Promise<OfficialSet> {
         set.searchUri = response.data.search_uri;
         set.uri = response.data.uri;
         set.icon = {
-            data: (await axiosQC.get(response.data.icon_svg_uri)).data,
+            data: (await axios.get(response.data.icon_svg_uri)).data,
             type: "svg"
         }
     } catch (error) {
@@ -69,7 +68,7 @@ export async function searchCardOnScryfall(cardName:string, set?:string):Promise
         set = undefined;
     const searchPath:string = searchCardByNameAndSetSFPath + encodeURI(cardName) + ((set != undefined) ? searchSetSuffix + encodeURI(set) : "");
     try {
-        const response = await axiosQC.get(searchPath);
+        const response = await axios.get(searchPath);
         const card:OfficialCard = new OfficialCard("temp", response.data.collector_number);
         card.artist = response.data.artist;
         card.artistIds = response.data.artist_ids;
@@ -108,7 +107,7 @@ export async function searchCardOnScryfall(cardName:string, set?:string):Promise
 export async function loadCardFromScryfall(set:string, cardNumber:string):Promise<OfficialCard> {
     const card:OfficialCard = new OfficialCard(set, cardNumber);
     try {
-        const response = await axiosQC.get(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
+        const response = await axios.get(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
         card.artist = response.data.artist;
         card.artistIds = response.data.artist_ids;
         card.borderColor = response.data.border_color;

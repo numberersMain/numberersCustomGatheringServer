@@ -4,6 +4,7 @@ import type Persistance from "./persistance.ts";
 import * as fs from 'fs';
 import { Card, deepReducedCopyCard, type CardIdentity, type CardIdentityWithAmount } from "../types/card.ts";
 import { Deck, type DeckZone } from "../types/deck.ts";
+import axios, { type AxiosResponse } from "axios";
 import { loadImage } from "../web/index.ts";
 import type User from "../types/user.ts";
 
