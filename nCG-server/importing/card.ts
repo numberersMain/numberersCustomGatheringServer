@@ -35,13 +35,13 @@ export async function importCardsForCustomSet(set: string, cardsXml:string): Pro
     for (const cardJson of jsonCards) {
         const card = new Card(set, cardJson.number);
         card.artist = cardJson.illustrator;
-        // card.colorIdentity = calculateColorIdentity(cardJson.cost, cardJson.rules);
-        // card.colors = calculateColors(cardJson.cost);
+        card.colorIdentity = calculateColorIdentity(cardJson.cost, cardJson.rules);
+        card.colors = calculateColors(cardJson.cost);
         card.power = cardJson.stats.power;
         card.toughness = cardJson.stats.toughness;
         card.flavorText = cardJson.flavor;
         card.manaCost = cardJson.cost;
-        // card.manaValue = calculateManaValue(cardJson.cost);
+        card.manaValue = calculateManaValue(cardJson.cost);
         card.name = cardJson.name;
         card.oracleText = cardJson.rules;
         card.typeLine = calculateTypeLine(cardJson.type);
@@ -49,22 +49,41 @@ export async function importCardsForCustomSet(set: string, cardsXml:string): Pro
             // card is token so add T to card number
             card.cardNumber += "T";
         }
-        instance.storeCard(set, cardJson.number, card);
+        instance.storeCard(card.set, card.cardNumber, card);
         cards.push(card);
     }
     return cards;
 }
 
 function calculateColorIdentity(cost: string, rules: string): string {
-    throw new Error("Function not implemented.");
+    cost = String(cost);
+    var colors:string = "";
+    if (cost.includes("W") || /W[^a-z]/.test(rules)) colors += "W";
+    if (cost.includes("U") || /U[^a-z]/.test(rules)) colors += "U";
+    if (cost.includes("B") || /B[^a-z]/.test(rules)) colors += "B";
+    if (cost.includes("R") || /R[^a-z]/.test(rules)) colors += "R";
+    if (cost.includes("G") || /G[^a-z]/.test(rules)) colors += "G";
+    return colors;
 }
 
 function calculateColors(cost: string): string {
-    throw new Error("Function not implemented.");
+    cost = String(cost);
+    var colors:string = "";
+    if (cost.includes("W")) colors += "W";
+    if (cost.includes("U")) colors += "U";
+    if (cost.includes("B")) colors += "B";
+    if (cost.includes("R")) colors += "R";
+    if (cost.includes("G")) colors += "G";
+    return colors;
 }
 
 function calculateManaValue(cost: string): number {
-    throw new Error("Function not implemented.");
+    cost = String(cost);
+    var mv:number = 0;
+    const regexMatches:string[]|null = cost.match(/(\d*)([WUBRGC]*)/);
+    mv = regexMatches ? Number(regexMatches[1]) : 0;
+    mv += regexMatches != null && regexMatches[2] ? regexMatches[2].length : 0;
+    return mv;
 }
 
 function calculateTypeLine(type: {supertype:string, subtype:string}): string {

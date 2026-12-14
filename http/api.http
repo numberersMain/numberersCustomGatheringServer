@@ -1,7 +1,7 @@
-@address = http://2.31.152.184:3001
-//@address = http://localhost:3001
+//@address = http://2.31.152.184:3001
+@address = http://localhost:3001
 
-@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NTYyOTUxNywiZXhwIjoxNzk1NjMzMTE3fQ.xTElT1b2zJIVZDH29Uqj2RwNMV0Z3Ah4Miqkh4GAblg
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Im51bWJlcmVycyIsImlhdCI6MTc5NzI2ODc4OSwiZXhwIjoxNzk3MjcyMzg5fQ.hRFP-Ozf4m6Sgf8_k4AroS_k6r9nDQPQH5j7xSDfItI
 
 ### Get HelloWorld
 GET {{address}}
@@ -54,7 +54,7 @@ Authorization: {{token}}
 
 < ./MSPaint Adventures.mse-set
 
-### Post custom set
+### Post custom set cards
 POST {{address}}/set/mse/cards/msp
 Accept: application/json;
 Content-Type: text/xml
