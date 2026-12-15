@@ -37,12 +37,12 @@ async function queueRequest(url:string, config?:AxiosRequestConfig<any, any>):Pr
         await new Promise(resolve => setTimeout(resolve, 500));
     }
     console.log("request " + id + " : " + url + " done");
-    requestMap.delete(id);
-
+    
     const entry = requestMap.get(id);
     if (entry && entry.response)
         return entry.response;
-
+    
+    requestMap.delete(id);
     throw new Error("unreachable codepath reached");
 }
 
