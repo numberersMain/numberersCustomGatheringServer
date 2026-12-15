@@ -8,6 +8,8 @@ const cardsSFPath:string = scryfallPath + "cards/";
 const searchCardByNameAndSetSFPath:string = cardsSFPath + "named?exact=";
 const searchSetSuffix:string = "&set=";
 
+const ATTEMPT_MAXIMUM = 300;
+
 type RequestMapEntry = {
     done:boolean,
     url:string,
@@ -30,24 +32,27 @@ setInterval(loopOverRequestMap, 500);
 
 async function queueRequest(url:string, config?:AxiosRequestConfig<any, any>):Promise<AxiosResponse<any, AxiosResponseDefault, any, any>> {
     const id:number = Date.now();
+    var attempt:number = 0;
     requestMap.set(id, {
         done: false,
         url: url,
         config: config
-    })
+    });
 
-    while (!requestMap.get(id)?.done) {
+    while (requestMap.get(id) && !requestMap.get(id)?.done && attempt < ATTEMPT_MAXIMUM) {
         console.log("request " + id + " : " + url + " waiting");
+        attempt++;
         await new Promise(resolve => setTimeout(resolve, 500));
     }
-    console.log("request " + id + " : " + url + " done");
+    console.log("request " + id + " : " + url + " done or too many attempts");
     
     const entry = requestMap.get(id);
-    if (entry && entry.response)
-        return entry.response;
-    
-    requestMap.delete(id);
-    throw new Error("unreachable codepath reached");
+    if (entry && entry.response) {
+        const response =  entry.response;
+        requestMap.delete(id);
+        return response;
+    }
+    throw new Error("request too many attempts");
 }
 
 export async function setExistsOfficially(code:string):Promise<boolean> {
