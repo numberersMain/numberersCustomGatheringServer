@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios, { type AxiosRequestConfig, type AxiosResponse, type AxiosResponseDefault } from "axios"
 import { OfficialSet } from "../types/set.ts";
 import { Card, OfficialCard } from "../types/card.ts";
 
