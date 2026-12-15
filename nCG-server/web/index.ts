@@ -67,15 +67,20 @@ export async function cardExistsOfficially(set:string, cardNumber:string):Promis
 }
 
 export async function loadImage(set:string, cardNumber:string):Promise<Buffer> {
-    const response = await queueRequest(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
-    const imageResponse = await queueRequest(
-        response.data.image_uris?.png
-        ?? "https://media.wizards.com/2023/images/daily/sleeve_weathered_cardback.png",
-        {
-            responseType: "arraybuffer"
-        }
-    );
-    return imageResponse.data;
+    try {
+        const response = await queueRequest(cardsSFPath + encodeURI(set) + "/" + encodeURI(cardNumber));
+        const imageResponse = await queueRequest(
+            response.data.image_uris?.png
+            ?? "https://media.wizards.com/2023/images/daily/sleeve_weathered_cardback.png",
+            {
+                responseType: "arraybuffer"
+            }
+        );
+        return imageResponse.data;
+    } catch (error) {
+        console.log('Unexpected error ', error);
+    }
+    return Buffer.from([]);
 }
 
 export async function loadSetFromScryfall(code:string):Promise<OfficialSet> {
