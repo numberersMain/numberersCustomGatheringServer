@@ -19,7 +19,6 @@ const loopOverRequestMap = () => requestMap.forEach(async (value, key) => {
     if (!value.done) {
         value.response = await axios.get(value.url, value.config);
         value.done = true;
-        requestMap.delete(key);
         await new Promise(resolve => setTimeout(resolve, 500));
     }
 });
@@ -38,6 +37,7 @@ async function queueRequest(url:string, config?:AxiosRequestConfig<any, any>):Pr
         await new Promise(resolve => setTimeout(resolve, 500));
     }
     console.log("request " + id + " : " + url + " done");
+    requestMap.delete(id);
 
     const entry = requestMap.get(id);
     if (entry && entry.response)
