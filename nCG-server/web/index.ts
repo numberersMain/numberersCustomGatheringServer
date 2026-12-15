@@ -15,9 +15,13 @@ type RequestMapEntry = {
     response?:AxiosResponse<any, AxiosResponseDefault, any, any>
 }
 const requestMap:Map<number, RequestMapEntry> = new Map();
-const loopOverRequestMap = () => requestMap.forEach(async (value) => {
-    value.response = await axios.get(value.url, value.config);
-    value.done = true;
+const loopOverRequestMap = () => requestMap.forEach(async (value, key) => {
+    if (!value.done) {
+        value.response = await axios.get(value.url, value.config);
+        value.done = true;
+        requestMap.delete(key);
+        await new Promise(resolve => setTimeout(resolve, 500));
+    }
 });
 setInterval(loopOverRequestMap, 500);
 
