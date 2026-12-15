@@ -17,7 +17,11 @@ type RequestMapEntry = {
 const requestMap:Map<number, RequestMapEntry> = new Map();
 const loopOverRequestMap = () => requestMap.forEach(async (value, key) => {
     if (!value.done) {
-        value.response = await axios.get(value.url, value.config);
+        try {
+            value.response = await axios.get(value.url, value.config);
+        } catch (error) {
+            console.log("Error while making request " + key + " to " + value.url)
+        }
         value.done = true;
         await new Promise(resolve => setTimeout(resolve, 500));
     }
