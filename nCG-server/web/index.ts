@@ -34,8 +34,10 @@ async function queueRequest(url:string, config?:AxiosRequestConfig<any, any>):Pr
     })
 
     while (!requestMap.get(id)?.done) {
+        console.log("request " + id + " : " + url + " waiting");
         await new Promise(resolve => setTimeout(resolve, 500));
     }
+    console.log("request " + id + " : " + url + " done");
 
     const entry = requestMap.get(id);
     if (entry && entry.response)
